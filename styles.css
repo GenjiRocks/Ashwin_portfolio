@@ -46,6 +46,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height) + 1.5rem);
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -271,7 +272,8 @@ a {
 }
 
 .site-header.is-wide {
-  .menu-button {
+  .menu-button,
+  .mobile-only-nav {
     display: none;
   }
 
@@ -447,7 +449,7 @@ a {
 }
 
 .hero-title {
-  font-size: clamp(2.35rem, 5vw, 3.75rem);
+  font-size: clamp(1.9rem, 5vw, 3.75rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -457,7 +459,7 @@ a {
 .hero-role {
   display: block;
   margin-block-start: 0.35rem;
-  font-size: clamp(1.35rem, 3vw, 2.15rem);
+  font-size: clamp(1.15rem, 3vw, 2.15rem);
   font-weight: 700;
   background: linear-gradient(120deg, var(--accent), #6366f1);
   -webkit-background-clip: text;
@@ -965,6 +967,14 @@ a {
 /* =========================
    Responsive Adjustments
    ========================= */
+.hero-content,
+.hero-visual,
+.timeline-card,
+.project-card,
+.skill-card {
+  min-inline-size: 0;
+}
+
 @media (max-width: 860px) {
   .hero-grid {
     grid-template-columns: 1fr;
@@ -982,5 +992,91 @@ a {
   .hero-cta,
   .social-links {
     justify-content: center;
+  }
+}
+
+@media (max-width: 540px) {
+  .container,
+  .header-inner {
+    inline-size: min(1140px, 100% - 1.5rem);
+  }
+
+  .header-inner {
+    gap: 0.5rem;
+  }
+
+  .header-resume-btn {
+    display: none;
+  }
+
+  .site-menu {
+    inset-inline-end: 0.75rem;
+  }
+
+  .hero-section {
+    padding-block: 2.5rem 3.5rem;
+  }
+
+  .profile-frame {
+    inline-size: min(17rem, 72vw);
+  }
+
+  .stat-pill {
+    padding: 0.45rem 0.75rem;
+  }
+
+  .timeline {
+    padding-inline-start: 1.25rem;
+  }
+
+  .timeline-marker {
+    inset-inline-start: -1.25rem;
+  }
+
+  .timeline-meta {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .timeline-card,
+  .project-card,
+  .skill-card {
+    padding: 1.15rem;
+  }
+
+  .contact-actions .btn {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    font-size: 0.875rem;
+    word-break: break-word;
+  }
+}
+
+@media (max-width: 400px) {
+  .site-logo {
+    font-size: 1rem;
+    gap: 0.45rem;
+  }
+
+  .logo-mark {
+    inline-size: 1.85rem;
+    block-size: 1.85rem;
+    font-size: 0.78rem;
+  }
+
+  .menu-button {
+    padding: 0.38rem 0.65rem;
+    font-size: 0.84rem;
+  }
+
+  .theme-toggle {
+    inline-size: 2.1rem;
+    block-size: 2.1rem;
+  }
+
+  .status-badge {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.7rem;
+    max-inline-size: 100%;
   }
 }
