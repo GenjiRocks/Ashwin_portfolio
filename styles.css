@@ -58,12 +58,32 @@ html {
 }
 
 body {
+  isolation: isolate;
   font-family: var(--font-sans);
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+}
+
+#particle-field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.motion-toggle[hidden],
+.motion-toggle:not(.paused) .play-symbol,
+.motion-toggle.paused .pause-symbol {
+  display: none;
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  #particle-field, .header-actions .motion-toggle { display: none; }
 }
 
 img {
@@ -332,6 +352,7 @@ a {
 /* =========================
    Two-State Theme Toggle
    ========================= */
+.motion-toggle,
 .theme-toggle {
   display: inline-grid;
   place-items: center;
@@ -345,6 +366,7 @@ a {
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
+.motion-toggle:hover,
 .theme-toggle:hover {
   border-color: var(--border-strong);
   color: var(--accent);
@@ -711,7 +733,7 @@ a {
 }
 
 .section-alt {
-  background: var(--bg-alt);
+  background: color-mix(in srgb, var(--bg-alt) 45%, transparent);
   border-block: 1px solid var(--border);
 }
 
@@ -1529,6 +1551,7 @@ a {
     font-size: 0.84rem;
   }
 
+  .motion-toggle,
   .theme-toggle {
     inline-size: 2.1rem;
     block-size: 2.1rem;
