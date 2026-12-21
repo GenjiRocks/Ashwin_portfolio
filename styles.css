@@ -19,7 +19,7 @@
   --accent-strong: light-dark(#1444ca, #8ce8ff);
   --accent-ink: light-dark(white, #070b12);
   --accent-soft: light-dark(#2864f50e, #22d3ee18);
-  --spectrum: linear-gradient(105deg, light-dark(#087ecb, #22d3ee), #4263f4 64%, #7557ea);
+  --spectrum: linear-gradient(105deg, light-dark(#087ecb, #22d3ee), light-dark(#4263f4, #709aff) 64%, light-dark(#7557ea, #a78bfa));
   --border: light-dark(rgba(15, 23, 42, 0.1), rgba(148, 163, 184, 0.16));
   --border-strong: light-dark(#2864f55c, #22d3ee59);
   --shadow: light-dark(
@@ -441,9 +441,9 @@ a {
   grid-template-columns: 1.2fr 1fr;
   grid-template-rows: 1fr auto;
   align-items: center;
-  gap: clamp(3rem, 7svh, 5rem) 4%;
+  gap: clamp(2rem, 11svh - 3rem, 5rem) 4%;
   min-block-size: min(55rem, 100svh - var(--header-height));
-  padding-block-start: clamp(3rem, 7svh, 5rem);
+  padding-block-start: clamp(2rem, 11svh - 3rem, 5rem);
 }
 
 .status-badge {
@@ -647,7 +647,7 @@ a {
   justify-content: space-between;
   gap: 1rem;
   border-block-start: 1px solid var(--border);
-  padding-block: clamp(1.25rem, 3.5svh, 2.5rem);
+  padding-block: clamp(1.25rem, 6svh - 1.5rem, 2.5rem);
 }
 
 .quick-stats {
@@ -752,7 +752,7 @@ a {
 .section-title {
   font-size: clamp(1.85rem, 3.4vw, 2.65rem);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
   line-height: 1.2;
 }
 
@@ -974,9 +974,10 @@ a {
 }
 
 .project-card {
+  --card-padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
+  padding: var(--card-padding);
   border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -996,6 +997,29 @@ a {
 .project-featured {
   border-color: var(--border-strong);
   background: linear-gradient(160deg, var(--surface-elevated), var(--surface));
+}
+
+.project-art {
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  margin: calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding)) var(--card-padding);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: linear-gradient(120deg, light-dark(#d4f6ff, #103858), light-dark(#c5d4ff, #24306c));
+}
+
+[data-category="frontend"] .project-art {
+  background: linear-gradient(120deg, light-dark(#dddbff, #2c255a), light-dark(#ffe3ee, #582757));
+}
+
+.project-art svg {
+  display: block;
+  width: min(100%, 27.5rem);
+  filter: drop-shadow(0 7px 14px #1f236522);
+}
+
+.art-detail {
+  filter: drop-shadow(0 4px 8px #31288921);
 }
 
 .project-top {
@@ -1186,7 +1210,7 @@ a {
   }
 
   @keyframes slide-in {
-    from { opacity: 0; translate: 2rem 1rem; }
+    from { opacity: 0; translate: -1.25rem 1rem; }
   }
 
   @keyframes unfold {
@@ -1195,6 +1219,14 @@ a {
 
   @keyframes expand {
     from { opacity: 0.15; scale: 0.87; }
+  }
+
+  @keyframes lift {
+    from { translate: 0 3.5rem; }
+  }
+
+  @keyframes grow {
+    from { scale: 1 0; }
   }
 
   .reveal {
@@ -1216,6 +1248,28 @@ a {
     .skill-card {
       animation-range: entry var(--lag, 0px) entry calc(52% + var(--lag, 0px));
       transform-origin: center top;
+    }
+
+    .project-featured {
+      view-timeline-name: --project;
+    }
+
+    .art-window,
+    .art-detail,
+    .chart-bars {
+      animation: lift ease-out both;
+      animation-timeline: --project;
+      animation-range: entry 0% entry 50%;
+    }
+
+    .art-detail {
+      animation-range: entry 15% entry 75%;
+    }
+
+    .chart-bars {
+      animation-name: grow;
+      transform-origin: 0 140px;
+      animation-range: entry 25% entry 70%;
     }
 
     @media (min-width: 960px) {
@@ -1297,6 +1351,18 @@ a {
 .project-card,
 .skill-card {
   min-inline-size: 0;
+}
+
+@media (min-width: 861px) and (max-height: 800px) {
+  .hero-description {
+    font-size: 1rem;
+    line-height: 1.65;
+    margin-block-end: 1.5rem;
+  }
+
+  .hero-cta {
+    margin-block-end: 1.35rem;
+  }
 }
 
 @media (max-width: 860px) {
@@ -1430,9 +1496,12 @@ a {
   }
 
   .timeline-card,
-  .project-card,
   .skill-card {
     padding: 1.15rem;
+  }
+
+  .project-card {
+    --card-padding: 1.15rem;
   }
 
   .contact-actions .btn {
