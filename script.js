@@ -147,62 +147,93 @@ if (header && headerInner && siteMenu) {
 }
 
 // ==========================================
-// 3. Scrollspy (Native + IntersectionObserver Fallback)
+// 3. Scroll progress, portrait and career timeline
 // ==========================================
-const navLinks = Array.from(document.querySelectorAll(".site-menu a"));
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const sections = Array.from(document.querySelectorAll("main section[id]"));
+const sectionLinks = document.querySelectorAll('.site-menu a[href^="#"]');
+const hero = document.querySelector(".hero-visual");
+const timeline = document.querySelector(".timeline");
+const markers = Array.from(timeline.querySelectorAll(".timeline-marker"));
+const years = document.querySelector(".career-years");
 
-if (CSS.supports("scroll-target-group: auto")) {
-  const syncAriaCurrent = () => {
-    const currentLink = document.querySelector(".site-menu a:target-current");
-    navLinks.forEach((link) => {
-      link.setAttribute("aria-current", link === currentLink ? "true" : "false");
+// The rolling year mirrors the end date on each card.
+timeline.querySelectorAll(".timeline-date").forEach((date) => {
+  const year = document.createElement("span");
+  year.textContent = date.textContent.trim().slice(-4);
+  years.append(year);
+});
+
+const clamp = (value) => Math.min(1, Math.max(0, value));
+let frame;
+let currentSection;
+
+function updateScroll() {
+  frame = null;
+  // Read all geometry before changing styles. The moving layers are children
+  // of the measured elements, so a transform never feeds into its own progress.
+  const height = window.innerHeight;
+  const maxScroll = document.documentElement.scrollHeight - height;
+  const progress = clamp(window.scrollY / Math.max(1, maxScroll));
+  const section = window.scrollY >= maxScroll - 1
+    ? sections.at(-1)
+    : sections.findLast((el) => el.getBoundingClientRect().top <= height * 0.35) ?? sections[0];
+
+  const animate = !reducedMotion.matches;
+  const heroProgress = animate ? clamp(window.scrollY / (hero.offsetTop + hero.offsetHeight)) : 0;
+  const track = timeline.getBoundingClientRect();
+  const cursor = height * 0.46 - track.top;
+  const trackProgress = animate ? clamp(cursor / track.height) : 0;
+  const activeIndex = animate ? markers.findLastIndex((marker) => {
+    const center = marker.parentElement.offsetTop + marker.offsetTop + marker.offsetHeight / 2;
+    return cursor >= center;
+  }) : -1;
+
+  if (currentSection !== section) {
+    currentSection = section;
+    sectionLinks.forEach((link) => {
+      if (link.hash === `#${section.id}`) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
     });
-  };
-  syncAriaCurrent();
-  document.addEventListener("scrollend", syncAriaCurrent);
-} else if (sections.length > 0) {
-  const spyObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          const id = entry.target.getAttribute("id");
-          navLinks.forEach((link) => {
-            const isActive = link.getAttribute("href") === `#${id}`;
-            link.classList.toggle("target-current", isActive);
-            link.setAttribute("aria-current", isActive ? "true" : "false");
-          });
-        }
-      }
-    },
-    { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
-  );
+  }
 
-  sections.forEach((section) => spyObserver.observe(section));
+  header.style.setProperty("--progress", progress);
+  hero.style.setProperty("--travel", heroProgress);
+  timeline.style.setProperty("--progress", trackProgress);
+  years.style.setProperty("--index", Math.max(0, activeIndex));
+  markers.forEach((marker, i) => {
+    marker.classList.toggle("is-reached", i <= activeIndex);
+    marker.classList.toggle("is-current", i === activeIndex);
+  });
 }
 
-// ==========================================
-// 4. Scroll Reveal Fallback
-// ==========================================
-if (
-  !CSS.supports("(animation-timeline: view()) and (animation-range: entry)") &&
-  window.matchMedia("(prefers-reduced-motion: no-preference)").matches
-) {
-  const revealItems = document.querySelectorAll(".reveal");
-  const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-revealed");
-          observer.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.12 }
-  );
+function requestScrollUpdate() {
+  if (frame == null) frame = requestAnimationFrame(updateScroll);
+}
 
-  revealItems.forEach((el) => {
-    el.classList.add("is-revealed-init");
+window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+window.addEventListener("resize", requestScrollUpdate);
+window.addEventListener("pageshow", requestScrollUpdate);
+reducedMotion.addEventListener("change", requestScrollUpdate);
+// Filtering projects or loading fonts can change progress without a scroll.
+new ResizeObserver(requestScrollUpdate).observe(document.body);
+updateScroll();
+
+// ==========================================
+// 4. Reveal fallback for browsers without view timelines
+// ==========================================
+if (!CSS.supports("(animation-timeline: view()) and (animation-range: entry 0% entry 50%)")) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.remove("is-waiting");
+        revealObserver.unobserve(entry.target);
+      }
+    }
+  });
+
+  document.querySelectorAll(".reveal").forEach((el) => {
+    el.classList.add("is-waiting");
     revealObserver.observe(el);
   });
 }
